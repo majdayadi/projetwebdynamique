@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Administrateur</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .header-left h1 {
+            color: #667eea;
+            font-size: 2.2em;
+            margin-bottom: 5px;
+        }
+
+        .header-left p {
+            color: #666;
+            font-size: 1.1em;
+        }
+
+        .header-right {
+            text-align: right;
+        }
+
+        .user-info {
+            margin-bottom: 10px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        .btn-logout {
+            padding: 10px 25px;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-logout:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(245, 87, 108, 0.4);
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 25px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-card h3 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .stat-card p {
+            font-size: 1em;
+            opacity: 0.9;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="password"],
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s ease;
+        }
+
+        input:focus,
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            margin-right: 10px;
+            margin-top: 10px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            min-width: 600px;
+        }
+
+        .table th,
+        .table td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .table th {
+            background: #667eea;
+            color: white;
+            font-weight: 600;
+        }
+
+        .table tr:hover {
+            background: rgba(102, 126, 234, 0.05);
+        }
+
+        .btn-action {
+            padding: 5px 15px;
+            font-size: 0.9em;
+            margin: 0 3px;
+        }
+
+        .success-message {
+            background: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .success-message.show {
+            display: block;
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .badge {
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+
+        .badge-admin {
+            background: #f093fb;
+            color: white;
+        }
+
+        .badge-enseignant {
+            background: #4facfe;
+            color: white;
+        }
+
+        .badge-etudiant {
+            background: #667eea;
+            color: white;
+        }
+
+        @media (max-width: 768px) {
+            header {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .header-right {
+                text-align: center;
+            }
+
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+
+            .header-left h1 {
+                font-size: 1.6em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-left">
+                <h1>🎓 Dashboard Administrateur</h1>
+                <p>Gestion complète du système de présence</p>
+            </div>
+            <div class="header-right">
+                <div class="user-info">
+                    <span id="userNameDisplay">👤 Admin</span>
+                </div>
+                <button class="btn-logout" onclick="logout()">🚪 Déconnexion</button>
+            </div>
+        </header>
+
+        <!-- Statistiques -->
+        <div class="card">
+            <h2>📊 Tableau de Bord</h2>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3 id="totalStudents">0</h3>
+                    <p>Étudiants Inscrits</p>
+                </div>
+                <div class="stat-card">
+                    <h3 id="totalTeachers">0</h3>
+                    <p>Enseignants</p>
+                </div>
+                <div class="stat-card">
+                    <h3 id="totalCourses">0</h3>
+                    <p>Cours Actifs</p>
+                </div>
+                <div class="stat-card">
+                    <h3 id="attendanceRate">0%</h3>
+                    <p>Taux de Présence</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Gestion -->
+        <div class="grid-2">
+            <div class="card">
+                <h2>👤 Ajouter un Utilisateur</h2>
+                <div class="success-message" id="userSuccess"></div>
+                <form id="addUserForm">
+                    <div class="form-group">
+                        <label for="userType">Type d'utilisateur</label>
+                        <select id="userType" required>
+                            <option value="etudiant">Étudiant</option>
+                            <option value="enseignant">Enseignant</option>
+                            <option value="admin">Administrateur</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="fullName">Nom complet</label>
+                        <input type="text" id="fullName" placeholder="Entrez le nom complet" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="email">Email</label>
+                        <input type="email" id="email" placeholder="example@enetcom.tn" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="password">Mot de passe</label>
+                        <input type="password" id="password" placeholder="Mot de passe" required>
+                    </div>
+                    <button type="submit" class="btn">✅ Ajouter</button>
+                    <button type="reset" class="btn btn-secondary">🔄 Réinitialiser</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <h2>📚 Ajouter un Cours</h2>
+                <div class="success-message" id="courseSuccess"></div>
+                <form id="addCourseForm">
+                    <div class="form-group">
+                        <label for="courseCode">Code du cours</label>
+                        <input type="text" id="courseCode" placeholder="Ex: INFO201" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="courseName">Nom du cours</label>
+                        <input type="text" id="courseName" placeholder="Développement Web" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="teacher">Enseignant</label>
+                        <select id="teacher" required>
+                            <option value="">Sélectionner un enseignant</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="schedule">Horaire</label>
+                        <input type="text" id="schedule" placeholder="Ex: Lundi 08:00-10:00" required>
+                    </div>
+                    <button type="submit" class="btn">✅ Créer Cours</button>
+                    <button type="reset" class="btn btn-secondary">🔄 Réinitialiser</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Liste des utilisateurs -->
+        <div class="card">
+            <h2>📋 Liste des Utilisateurs</h2>
+            <div class="table-container">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nom</th>
+                            <th>Email</th>
+                            <th>Type</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="usersTableBody">
+                        <!-- Données chargées dynamiquement -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Liste des cours -->
+        <div class="card">
+            <h2>📚 Liste des Cours</h2>
+            <div class="table-container">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Code</th>
+                            <th>Nom du Cours</th>
+                            <th>Enseignant</th>
+                            <th>Horaire</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="coursesTableBody">
+                        <!-- Données chargées dynamiquement -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Sécurité -->
+        <div class="card">
+            <h2>🔒 Sécurité & Sauvegarde</h2>
+            <button class="btn" onclick="backupDatabase()">💾 Sauvegarder la BD</button>
+            <button class="btn btn-secondary" onclick="restoreDatabase()">♻️ Restaurer</button>
+            <button class="btn btn-success" onclick="viewLogs()">📋 Logs Système</button>
+            <button class="btn btn-danger" onclick="clearAllData()">🗑️ Réinitialiser Données</button>
+        </div>
+    </div>
+
+    <script>
+        // Vérifier l'authentification
+        window.addEventListener('load', function() {
+            const isLoggedIn = sessionStorage.getItem('isLoggedIn');
+            const userType = sessionStorage.getItem('userType');
+            const username = sessionStorage.getItem('username');
+
+            if (isLoggedIn !== 'true' || userType !== 'admin') {
+                window.location.href = 'index.html';
+                return;
+            }
+
+            document.getElementById('userNameDisplay').textContent = '👤 ' + username;
+            loadData();
+        });
+
+        // Données simulées
+        let users = [
+            {id: 1, name: 'Ahmed Ben Salem', email: 'ahmed@enetcom.tn', type: 'etudiant'},
+            {id: 2, name: 'Fatma Jlassi', email: 'fatma@enetcom.tn', type: 'etudiant'},
+            {id: 3, name: 'Mohamed Trabelsi', email: 'mohamed@enetcom.tn', type: 'etudiant'},
+            {id: 4, name: 'Salma Mansouri', email: 'salma@enetcom.tn', type: 'etudiant'},
+            {id: 5, name: 'Dr. Mouna Medhioub', email: 'mouna@enetcom.tn', type: 'enseignant'},
+            {id: 6, name: 'Dr. Ahmed Ben Ali', email: 'benali@enetcom.tn', type: 'enseignant'}
+        ];
+
+        let courses = [
+            {id: 1, code: 'INFO201', name: 'Développement Web Dynamique', teacher: 'Dr. Mouna Medhioub', schedule: 'Lundi 08:00-10:00'},
+            {id: 2, code: 'INFO202', name: 'Base de Données', teacher: 'Dr. Ahmed Ben Ali', schedule: 'Mardi 10:00-12:00'},
+            {id: 3, code: 'INFO203', name: 'Programmation Python', teacher: 'Dr. Mouna Medhioub', schedule: 'Mercredi 14:00-16:00'}
+        ];
+
+        function loadData() {
+            // Charger les statistiques
+            document.getElementById('totalStudents').textContent = users.filter(u => u.type === 'etudiant').length;
+            document.getElementById('totalTeachers').textContent = users.filter(u => u.type === 'enseignant').length;
+            document.getElementById('totalCourses').textContent = courses.length;
+            document.getElementById('attendanceRate').textContent = '87%';
+
+            // Charger les utilisateurs
+            displayUsers();
+            
+            // Charger les cours
+            displayCourses();
+            
+            // Charger les enseignants dans le select
+            loadTeachers();
+        }
+
+        function displayUsers() {
+            const tbody = document.getElementById('usersTableBody');
+            tbody.innerHTML = '';
+
+            users.forEach(user => {
+                const badgeClass = `badge-${user.type}`;
+                const typeText = {
+                    'etudiant': 'Étudiant',
+                    'enseignant': 'Enseignant',
+                    'admin': 'Admin'
+                }[user.type];
+
+                const row = `
+                    <tr>
+                        <td>${user.id}</td>
+                        <td>${user.name}</td>
+                        <td>${user.email}</td>
+                        <td><span class="badge ${badgeClass}">${typeText}</span></td>
+                        <td>
+                            <button class="btn btn-action" onclick="editUser(${user.id})">✏️ Modifier</button>
+                            <button class="btn btn-danger btn-action" onclick="deleteUser(${user.id})">🗑️ Supprimer</button>
+                        </td>
+                    </tr>
+                `;
+                tbody.innerHTML += row;
+            });
+        }
+
+        function displayCourses() {
+            const tbody = document.getElementById('coursesTableBody');
+            tbody.innerHTML = '';
+
+            courses.forEach(course => {
+                const row = `
+                    <tr>
+                        <td><strong>${course.code}</strong></td>
+                        <td>${course.name}</td>
+                        <td>${course.teacher}</td>
+                        <td>${course.schedule}</td>
+                        <td>
+                            <button class="btn btn-action" onclick="editCourse(${course.id})">✏️ Modifier</button>
+                            <button class="btn btn-danger btn-action" onclick="deleteCourse(${course.id})">🗑️ Supprimer</button>
+                        </td>
+                    </tr>
+                `;
+                tbody.innerHTML += row;
+            });
+        }
+
+        function loadTeachers() {
+            const select = document.getElementById('teacher');
+            select.innerHTML = '<option value="">Sélectionner un enseignant</option>';
+            
+            users.filter(u => u.type === 'enseignant').forEach(teacher => {
+                select.innerHTML += `<option value="${teacher.id}">${teacher.name}</option>`;
+            });
+        }
+
+        // Ajouter un utilisateur
+        document.getElementById('addUserForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const newUser = {
+                id: users.length + 1,
+                name: document.getElementById('fullName').value,
+                email: document.getElementById('email').value,
+                type: document.getElementById('userType').value
+            };
+
+            users.push(newUser);
+            
+            const successMsg = document.getElementById('userSuccess');
+            successMsg.textContent = '✅ Utilisateur ajouté avec succès !';
+            successMsg.classList.add('show');
+            
+            setTimeout(() => successMsg.classList.remove('show'), 3000);
+            
+            this.reset();
+            loadData();
+        });
+
+        // Ajouter un cours
+        document.getElementById('addCourseForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const teacherId = document.getElementById('teacher').value;
+            const teacher = users.find(u => u.id == teacherId);
+            
+            const newCourse = {
+                id: courses.length + 1,
+                code: document.getElementById('courseCode').value,
+                name: document.getElementById('courseName').value,
+                teacher: teacher ? teacher.name : '',
+                schedule: document.getElementById('schedule').value
+            };
+
+            courses.push(newCourse);
+            
+            const successMsg = document.getElementById('courseSuccess');
+            successMsg.textContent = '✅ Cours créé avec succès !';
+            successMsg.classList.add('show');
+            
+            setTimeout(() => successMsg.classList.remove('show'), 3000);
+            
+            this.reset();
+            loadData();
+        });
+
+        function editUser(id) {
+            const user = users.find(u => u.id === id);
+            if (user) {
+                const newName = prompt('Modifier le nom:', user.name);
+                if (newName && newName.trim()) {
+                    user.name = newName.trim();
+                    displayUsers();
+                    alert('✅ Utilisateur modifié avec succès !');
+                }
+            }
+        }
+
+        function deleteUser(id) {
+            if (confirm('Êtes-vous sûr de vouloir supprimer cet utilisateur ?')) {
+                users = users.filter(u => u.id !== id);
+                loadData();
+                alert('✅ Utilisateur supprimé avec succès !');
+            }
+        }
+
+        function editCourse(id) {
+            const course = courses.find(c => c.id === id);
+            if (course) {
+                const newName = prompt('Modifier le nom du cours:', course.name);
+                if (newName && newName.trim()) {
+                    course.name = newName.trim();
+                    displayCourses();
+                    alert('✅ Cours modifié avec succès !');
+                }
+            }
+        }
+
+        function deleteCourse(id) {
+            if (confirm('Êtes-vous sûr de vouloir supprimer ce cours ?')) {
+                courses = courses.filter(c => c.id !== id);
+                loadData();
+                alert('✅ Cours supprimé avec succès !');
+            }
+        }
+
+        function backupDatabase() {
+            const data = {
+                users: users,
+                courses: courses,
+                date: new Date().toISOString()
+            };
+            const dataStr = JSON.stringify(data, null, 2);
+            const dataBlob = new Blob([dataStr], {type: 'application/json'});
+            const url = URL.createObjectURL(dataBlob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'backup_' + new Date().toISOString().split('T')[0] + '.json';
+            link.click();
+            alert('💾 Sauvegarde téléchargée avec succès !');
+        }
+
+        function restoreDatabase() {
+            alert('♻️ Fonction de restauration - Sélectionnez un fichier de sauvegarde');
+        }
+
+        function viewLogs() {
+            alert('📋 Affichage des logs système...\n\n' +
+                  '- 2025-10-12 10:30 - Connexion admin\n' +
+                  '- 2025-10-12 09:15 - Ajout utilisateur\n' +
+                  '- 2025-10-12 08:00 - Création cours INFO201');
+        }
+
+        function clearAllData() {
+            if (confirm('⚠️ ATTENTION ! Cela supprimera toutes les données. Continuer ?')) {
+                users = [];
+                courses = [];
+                loadData();
+                alert('🗑️ Toutes les données ont été supprimées !');
+            }
+        }
+
+        function logout() {
+            if (confirm('Voulez-vous vraiment vous déconnecter ?')) {
+                sessionStorage.clear();
+                window.location.href = 'index.html';
+            }
+        }
+    </script>
+</body>
+</html>

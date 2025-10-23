@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Enseignant</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .header-left h1 {
+            color: #667eea;
+            font-size: 2.2em;
+            margin-bottom: 5px;
+        }
+
+        .header-left p {
+            color: #666;
+            font-size: 1.1em;
+        }
+
+        .header-right {
+            text-align: right;
+        }
+
+        .user-info {
+            margin-bottom: 10px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        .btn-logout {
+            padding: 10px 25px;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-logout:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(245, 87, 108, 0.4);
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 25px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-card h3 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .stat-card p {
+            font-size: 1em;
+            opacity: 0.9;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        input[type="text"],
+        input[type="datetime-local"],
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s ease;
+        }
+
+        input:focus,
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            margin-right: 10px;
+            margin-top: 10px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        .table th,
+        .table td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .table th {
+            background: #667eea;
+            color: white;
+            font-weight: 600;
+        }
+
+        .table tr:hover {
+            background: rgba(102, 126, 234, 0.05);
+        }
+
+        .status {
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            font-weight: 600;
+        }
+
+        .status.present {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status.absent {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .status.pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .session-info {
+            background: rgba(102, 126, 234, 0.1);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .session-info p {
+            margin-bottom: 5px;
+            color: #333;
+        }
+
+        .success-message {
+            background: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .success-message.show {
+            display: block;
+        }
+
+        @media (max-width: 768px) {
+            header {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .header-right {
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-left">
+                <h1>🎓 Dashboard Enseignant</h1>
+                <p>Gestion des cours et présences</p>
+            </div>
+            <div class="header-right">
+                <div class="user-info">
+                    <span id="userNameDisplay">👨‍🏫 Enseignant</span>
+                </div>
+                <button class="btn-logout" onclick="logout()">🚪 Déconnexion</button>
+            </div>
+        </header>
+
+        <!-- Créer Séance -->
+        <div class="card">
+            <h2>📅 Créer une Séance</h2>
+            <div class="success-message" id="sessionSuccess"></div>
+            <form id="createSessionForm">
+                <div class="form-group">
+                    <label for="courseSelect">Sélectionner un cours</label>
+                    <select id="courseSelect" required>
+                        <option value="">Choisir un cours</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="sessionDateTime">Date et heure</label>
+                    <input type="datetime-local" id="sessionDateTime" required>
+                </div>
+                <button type="submit" class="btn">▶️ Démarrer la Séance</button>
+            </form>
+        </div>
+
+        <!-- Séance Active -->
+        <div class="card" id="activeSessionCard" style="display: none;">
+            <h2>📊 Présences en Temps Réel</h2>
+            <div class="session-info">
+                <p><strong>Cours actuel:</strong> <span id="currentCourse">-</span></p>
+                <p><strong>Date:</strong> <span id="currentDate">-</span></p>
+                <p><strong>Présents:</strong> <span id="presentCount">0</span> / <span id="totalCount">0</span></p>
+            </div>
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Étudiant</th>
+                        <th>Statut</th>
+                        <th>Heure d'arrivée</th>
+                        <th>Photo</th>
+                    </tr>
+                </thead>
+                <tbody id="attendanceTableBody">
+                    <!-- Données chargées dynamiquement -->
+                </tbody>
+            </table>
+            <button class="btn btn-secondary" onclick="endSession()" style="margin-top: 20px;">⏹️ Terminer la Séance</button>
+        </div>
+
+        <!-- Statistiques -->
+        <div class="card">
+            <h2>📈 Mes Statistiques</h2>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3 id="totalSessions">0</h3>
+                    <p>Séances Totales</p>
+                </div>
+                <div class="stat-card">
+                    <h3 id="avgAttendance">0%</h3>
+                    <p>Taux Moyen</p>
+                </div>
+                <div class="stat-card">
+                    <h3 id="totalStudents">0</h3>
+                    <p>Étudiants</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Historique des séances -->
+        <div class="card">
+            <h2>📋 Historique des Séances</h2>
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Cours</th>
+                        <th>Présents</th>
+                        <th>Taux</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="historyTableBody">
+                    <!-- Données chargées dynamiquement -->
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Export -->
+        <div class="card">
+            <h2>📤 Exporter les Rapports</h2>
+            <div class="form-group">
+                <label for="exportCourse">Sélectionner un cours</label>
+                <select id="exportCourse">
+                    <option value="">Tous les cours</option>
+                </select>
+            </div>
+            <button class="btn" onclick="exportPDF()">📄 Exporter PDF</button>
+            <button class="btn btn-success" onclick="exportExcel()">📊 Exporter Excel</button>
+            <button class="btn btn-secondary" onclick="sendEmail()">📧 Envoyer par Email</button>
+        </div>
+    </div>
+
+    <script>
+        // Vérifier l'authentification
+        window.addEventListener('load', function() {
+            const isLoggedIn = sessionStorage.getItem('isLoggedIn');
+            const userType = sessionStorage.getItem('userType');
+            const username = sessionStorage.getItem('username');
+
+            if (isLoggedIn !== 'true' || userType !== 'enseignant') {
+                window.location.href = 'index.html';
+                return;
+            }
+
+            document.getElementById('userNameDisplay').textContent = '👨‍🏫 ' + username;
+            loadData();
+        });
+
+        // Données simulées
+        let courses = [
+            {id: 1, name: 'Développement Web Dynamique', code: 'INFO201'},
+            {id: 2, name: 'Base de Données', code: 'INFO202'},
+            {id: 3, name: 'Programmation Python', code: 'INFO203'}
+        ];
+
+        let students = [
+            {id: 1, name: 'Ahmed Ben Salem'},
+            {id: 2, name: 'Fatma Jlassi'},
+            {id: 3, name: 'Mohamed Trabelsi'},
+            {id: 4, name: 'Salma Mansouri'},
+            {id: 5, name: 'Yassine Hadj'}
+        ];
+
+        let sessions = [
+            {id: 1, date: '2025-10-10 08:00', course: 'Développement Web Dynamique', present: 8, total: 10, rate: 80},
+            {id: 2, date: '2025-10-09 10:00', course: 'Base de Données', present: 9, total: 10, rate: 90}
+        ];
+
+        let activeSession = null;
+        let attendance = [];
+
+        function loadData() {
+            // Charger les cours dans les selects
+            const courseSelect = document.getElementById('courseSelect');
+            const exportCourse = document.getElementById('exportCourse');
+            
+            courses.forEach(course => {
+                courseSelect.innerHTML += `<option value="${course.id}">${course.name}</option>`;
+                exportCourse.innerHTML += `<option value="${course.id}">${course.name}</option>`;
+            });
+
+            // Charger les statistiques
+            document.getElementById('totalSessions').textContent = sessions.length;
+            document.getElementById('avgAttendance').textContent = '85%';
+            document.getElementById('totalStudents').textContent = students.length;
+
+            // Charger l'historique
+            displayHistory();
+        }
+
+        function displayHistory() {
+            const tbody = document.getElementById('historyTableBody');
+            tbody.innerHTML = '';
+
+            sessions.forEach(session => {
+                const row = `
+                    <tr>
+                        <td>${session.date}</td>
+                        <td>${session.course}</td>
+                        <td>${session.present}/${session.total}</td>
+                        <td>${session.rate}%</td>
+                        <td>
+                            <button class="btn btn-success" style="padding: 5px 15px; font-size: 0.9em;" onclick="viewDetails(${session.id})">👁️ Voir</button>
+                        </td>
+                    </tr>
+                `;
+                tbody.innerHTML += row;
+            });
+        }
+
+        // Créer une séance
+        document.getElementById('createSessionForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const courseId = document.getElementById('courseSelect').value;
+            const dateTime = document.getElementById('sessionDateTime').value;
+            
+            const course = courses.find(c => c.id == courseId);
+            
+            activeSession = {
+                course: course.name,
+                date: dateTime,
+                students: students.length
+            };
+
+            // Initialiser les présences
+            attendance = students.map(student => ({
+                ...student,
+                status: 'absent',
+                time: '-',
+                photo: '❌'
+            }));
+
+            // Simuler quelques présences
+            attendance[0].status = 'present';
+            attendance[0].time = '08:05';
+            attendance[0].photo = '✅';
+            
+            attendance[1].status = 'pending';
+            attendance[1].time = '08:10';
+            attendance[1].photo = '⏳';
+
+            document.getElementById('currentCourse').textContent = activeSession.course;
+            document.getElementById('currentDate').textContent = new Date(dateTime).toLocaleString('fr-FR');
+            document.getElementById('totalCount').textContent = students.length;
+            
+            updateAttendanceTable();
+            
+            document.getElementById('activeSessionCard').style.display = 'block';
+            
+            const successMsg = document.getElementById('sessionSuccess');
+            successMsg.textContent = '✅ Séance démarrée avec succès !';
+            successMsg.classList.add('show');
+            
+            setTimeout(() => successMsg.classList.remove('show'), 3000);
+            
+            this.reset();
+        });
+
+        function updateAttendanceTable() {
+            const tbody = document.getElementById('attendanceTableBody');
+            tbody.innerHTML = '';
+
+            let presentCount = 0;
+
+            attendance.forEach(student => {
+                if (student.status === 'present') presentCount++;
+
+                const statusClass = student.status;
+                const statusText = {
+                    'present': 'Présent',
+                    'absent': 'Absent',
+                    'pending': 'En attente'
+                }[student.status];
+
+                const row = `
+                    <tr>
+                        <td>${student.name}</td>
+                        <td><span class="status ${statusClass}">${statusText}</span></td>
+                        <td>${student.time}</td>
+                        <td>${student.photo}</td>
+                    </tr>
+                `;
+                tbody.innerHTML += row;
+            });
+
+            document.getElementById('presentCount').textContent = presentCount;
+        }
+
+        function endSession() {
+            if (confirm('Êtes-vous sûr de vouloir terminer cette séance ?')) {
+                activeSession = null;
+                attendance = [];
+                document.getElementById('activeSessionCard').style.display = 'none';
+                alert('✅ Séance terminée !');
+            }
+        }
+
+        function viewDetails(sessionId) {
+            alert('Affichage des détails de la séance #' + sessionId);
+        }
+
+        function exportPDF() {
+            alert('📄 Export PDF en cours...');
+        }
+
+        function exportExcel() {
+            alert('📊 Export Excel en cours...');
+        }
+
+        function sendEmail() {
+            alert('📧 Envoi par email en cours...');
+        }
+
+        function logout() {
+            sessionStorage.clear();
+            window.location.href = 'index.html';
+        }
+    </script>
+</body>
+</html>
